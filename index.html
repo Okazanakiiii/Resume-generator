@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penjana Resume PDF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical, calm, a tool that opens mid-use
+   IDEA: a print shop proof desk — the question sheet beside the proof
+   PICTURE: the live A4 resume proof itself, large
+   COLOUR and TYPE: template navy #323b4c, sheet grey, white; League Spartan + Open Sans
+   LAYOUT: form column left, sticky proof right; stacks on phone with a bottom action bar */
+:root{color-scheme:light dark;--bg:light-dark(#e9e8e4,#16191f);--panel:light-dark(#fff,#20252e);--ink:light-dark(#1d2330,#e8eaee);--mute:light-dark(#5d6575,#9aa3b2);--line:light-dark(#d6d4cf,#343b47);--navy:#323b4c;--acc:light-dark(#323b4c,#c9d3e6);--field:light-dark(#f7f6f3,#191d24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Open Sans",system-ui,sans-serif;overflow-x:clip}
+header.top{background:var(--navy);color:#fff;padding:22px max(4vw,16px)}
+header.top h1{font:700 clamp(28px,4vw,40px)/1.05 "League Spartan",sans-serif;margin:0;text-wrap:balance}
+header.top p{margin:6px 0 0;opacity:.85;max-width:68ch}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;padding:24px max(4vw,16px) 110px;max-width:1500px;margin:0 auto}
+.form{display:grid;gap:18px;align-content:start}
+fieldset{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:18px 18px 20px;margin:0}
+legend{font:700 21px/1.1 "League Spartan",sans-serif;padding:0 6px}
+.hint{color:var(--mute);font-size:14px;margin:2px 0 12px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input,textarea,select{width:100%;font:16px/1.4 "Open Sans",sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:96px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #6f8bc4;outline-offset:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.item{border:1px dashed var(--line);border-radius:12px;padding:6px 14px 14px;margin-top:12px}
+.itemhead{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-weight:700}
+button{font:600 15px "Open Sans",sans-serif;min-height:44px;border-radius:10px;cursor:pointer;padding:0 16px;border:1px solid var(--line);background:var(--field);color:var(--ink)}
+button.del{min-height:36px;padding:0 12px;font-size:14px;color:#b3261e;background:transparent}
+button.add{margin-top:12px;width:100%;border-style:dashed}
+button.main{background:var(--navy);color:#fff;border:0;padding:0 22px}
+.photo{display:flex;gap:14px;align-items:center}
+.photo .thumb{width:72px;height:72px;border-radius:50%;background:#c9ccd2 center/cover;flex:none;border:3px solid var(--line)}
+.preview{position:sticky;top:16px;align-self:start}
+.pvbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pvbar strong{font:700 21px "League Spartan",sans-serif}
+.stage{width:100%;overflow:hidden;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.22),0 2px 6px rgba(0,0,0,.12)}
+.stage>.scaler{transform-origin:0 0;width:794px}
+.warn{background:#fff1d6;color:#6a4a00;border-radius:10px;padding:10px 14px;font-size:14px;margin-top:10px;display:none}
+.warn.on{display:block}
+.status{font-size:14px;color:var(--mute);min-height:20px;margin-top:8px}
+.bottom{position:fixed;inset:auto 0 0 0;background:var(--panel);border-top:1px solid var(--line);padding:10px max(4vw,16px);display:none;gap:10px;justify-content:space-between;z-index:5}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.preview{position:static}.bottom{display:flex}.pvbar button.main{display:none}}
+@media(max-width:480px){.row2{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- resume (fixed A4 at 96dpi, colours fixed) ---------- */
+.cv{width:794px;height:1122px;position:relative;overflow:hidden;background:#fff;color:#2b2f38;font:14px/1.45 "Open Sans",sans-serif;color-scheme:light}
+.cv .hd{position:absolute;left:0;top:0;width:794px;height:188px;background:#323b4c}
+.cv .side{position:absolute;left:0;top:188px;width:245px;bottom:0;background:#e5e5e5}
+.cv .ph{position:absolute;left:28px;top:79px;width:190px;height:190px;border-radius:50%;border:5px solid #fff;background:#b9bec8 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font:700 56px "League Spartan",sans-serif;color:#fff}
+.cv .nm{position:absolute;left:315px;right:30px;top:56px;color:#fff}
+.cv .nm h2{font:700 44px/1 "League Spartan",sans-serif;margin:0;text-transform:uppercase;letter-spacing:.5px}
+.cv .nm div{font:400 19px/1.2 "Open Sans",sans-serif;text-transform:uppercase;margin-top:12px;letter-spacing:.5px}
+.cv .sb{position:absolute;left:27px;width:192px;top:305px}
+.cv .sh{font:700 20px/1 "League Spartan",sans-serif;letter-spacing:2.6px;text-transform:uppercase;color:#323b4c;padding-bottom:7px;border-bottom:1.5px solid #323b4c;margin:0 0 12px}
+.cv .sblk{margin-bottom:30px}
+.cv .ct{display:flex;gap:10px;align-items:flex-start;font-size:12.4px;margin-bottom:14px;word-break:break-word}
+.cv .ct svg{flex:none;width:14px;height:14px;margin-top:2px;fill:#323b4c}
+.cv ul{margin:0;padding-left:15px}
+.cv .sk li{font-size:12.4px;margin-bottom:8px}
+.cv .lg li{font-size:12.4px;margin-bottom:2px}
+.cv .rf b{display:block;font-size:13.4px}
+.cv .rf div{font-size:12.4px;margin-top:3px}
+.cv .main{position:absolute;left:245px;right:0;top:230px}
+.cv .sec{position:relative;padding:0 40px 22px 71px}
+.cv .ico{position:absolute;left:19px;top:-2px;width:28px;height:28px;border-radius:50%;background:#323b4c;display:flex;align-items:center;justify-content:center}
+.cv .ico svg{width:15px;height:15px;fill:#fff}
+.cv .vl{position:absolute;left:32.5px;top:26px;bottom:0;width:1.5px;background:#323b4c}
+.cv .mh{font:700 20px/1 "League Spartan",sans-serif;letter-spacing:2.6px;text-transform:uppercase;color:#323b4c;padding:4px 0 8px;border-bottom:1.5px solid #323b4c;margin:0 0 14px}
+.cv .p{text-align:justify;font-size:12.4px;line-height:1.5;margin:0}
+.cv .it{position:relative;margin-bottom:14px}
+.cv .dot{position:absolute;left:-43px;top:5px;width:8px;height:8px;border-radius:50%;border:1.5px solid #323b4c;background:#fff}
+.cv .ith{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.cv .ith b{font-size:13.6px;color:#2b2f38}
+.cv .ith span{font-size:12.4px;white-space:nowrap;text-transform:uppercase}
+.cv .sub{font-size:13.2px;margin-top:2px}
+.cv .it ul{margin-top:8px;padding-left:22px}
+.cv .it li{font-size:12.4px;text-align:justify;margin-bottom:3px}
+.cv .gpa{font-size:12.4px;margin-top:1px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Penjana Resume PDF</h1>
+  <p>Jawab soalan di bawah, resume terus siap ikut template. Tekan “Muat turun PDF” bila dah puas hati.</p>
+</header>
+
+<div class="wrap">
+  <form class="form" id="f" autocomplete="on">
+    <fieldset>
+      <legend>Siapa anda?</legend>
+      <label for="name">Nama penuh</label><input id="name" data-f="name">
+      <label for="title">Jawatan / bidang yang anda sasarkan</label><input id="title" data-f="title" placeholder="cth. Jurutera Elektrik">
+      <label for="photo">Gambar profil (pilihan)</label>
+      <div class="photo"><div class="thumb" id="thumb"></div><input type="file" id="photo" accept="image/*"><button type="button" id="rmphoto">Buang</button></div>
+      <label for="lang">Tajuk bahagian dalam bahasa</label>
+      <select id="lang" data-f="lang"><option value="en">English (PROFILE, SKILLS…)</option><option value="ms">Bahasa Melayu (PROFIL, KEMAHIRAN…)</option></select>
+    </fieldset>
+
+    <fieldset>
+      <legend>Macam mana nak hubungi anda?</legend>
+      <div class="row2">
+        <div><label for="phone">Telefon</label><input id="phone" data-f="phone" inputmode="tel"></div>
+        <div><label for="email">Emel</label><input id="email" data-f="email" type="email"></div>
+      </div>
+      <label for="addr">Alamat (ringkas)</label><input id="addr" data-f="addr">
+      <label for="web">Laman web / LinkedIn (pilihan)</label><input id="web" data-f="web">
+    </fieldset>
+
+    <fieldset>
+      <legend>Ceritakan tentang diri anda</legend>
+      <p class="hint">3–4 ayat: siapa anda, kekuatan utama, dan apa yang anda cari.</p>
+      <textarea id="profile" data-f="profile" rows="5" aria-label="Profil"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>Pengalaman kerja / latihan</legend>
+      <p class="hint">Termasuk latihan industri, kerja separuh masa atau projek. Satu tugasan satu baris.</p>
+      <div id="workList"></div>
+      <button type="button" class="add" data-add="work">+ Tambah pengalaman</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Pendidikan</legend>
+      <div id="eduList"></div>
+      <button type="button" class="add" data-add="edu">+ Tambah pendidikan</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Kemahiran &amp; bahasa</legend>
+      <label for="skills">Kemahiran (satu baris satu kemahiran)</label>
+      <textarea id="skills" data-f="skills" rows="6"></textarea>
+      <label for="langs">Bahasa yang dikuasai (satu baris satu)</label>
+      <textarea id="langs" data-f="langs" rows="4" placeholder="Bahasa Melayu (Fasih)"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>Rujukan</legend>
+      <p class="hint">Biasanya pensyarah, penyelia atau bekas majikan. Kosongkan nama untuk sembunyi bahagian ini.</p>
+      <label for="rname">Nama</label><input id="rname" data-f="rname">
+      <label for="rrole">Jawatan / organisasi</label><input id="rrole" data-f="rrole">
+      <div class="row2">
+        <div><label for="rphone">Telefon</label><input id="rphone" data-f="rphone"></div>
+        <div><label for="remail">Emel</label><input id="remail" data-f="remail"></div>
+      </div>
+    </fieldset>
+    <div class="row2"><button type="button" id="sample">Isi semula data contoh</button><button type="button" id="reset">Kosongkan semua &amp; mula semula</button></div>
+    <button type="button" id="undo" style="display:none">Batal — pulihkan semula data sebelum dikosongkan</button>
+  </form>
+
+  <section class="preview" id="pv" aria-label="Pratonton resume">
+    <div class="pvbar"><strong>Pratonton</strong><button type="button" class="main dl">Muat turun PDF</button></div>
+    <div class="stage" id="stage"><div class="scaler" id="scaler"><div class="cv" id="cv"></div></div></div>
+    <div class="warn" id="warn">Isi kandungan dah melebihi satu muka A4 — pendekkan profil atau tugasan supaya tak terpotong.</div>
+    <div class="status" id="status" role="status">Medan sudah diisi dengan data contoh — tukar ikut maklumat sebenar anda.</div>
+  </section>
+</div>
+
+<div class="bottom"><button type="button" onclick="document.getElementById('pv').scrollIntoView({behavior:'smooth'})">Lihat pratonton</button><button type="button" class="main dl">Muat turun PDF</button></div>
+
+<script>
+{
+const SAMPLE={name:"Mukhlis bin Mat Jamil",title:"Jurutera Robotik & Elektronik",lang:"en",phone:"+6012-345 6789",email:"mukhlis@email.com",addr:"Durian Tunggal, Melaka",web:"linkedin.com/in/mukhlis",
+profile:"Final-year Bachelor's student in Industrial Robotics and Electronics with hands-on experience in embedded systems, machine vision and industrial process control. Built a Raspberry Pi based driver anti-drowsiness detection system for my degree project. Looking for an internship where I can apply automation and electronics skills on real production lines.",
+work:[{co:"Driver Anti-Drowsiness Detection System",yr:"2026",role:"Final Year Project (PSM)",tasks:"Developed real-time drowsiness and phone-use detection on Raspberry Pi using a camera module.\nIntegrated alcohol sensor and GPS module with a live monitoring dashboard."},
+{co:"Medicine Dispenser Prototype",yr:"2026",role:"Product Design Project",tasks:"Designed an automatic pill dispenser concept and prepared its Business Model Canvas."}],
+edu:[{q:"Bachelor of Industrial Robotics and Electronics",yr:"2023 - 2027",inst:"Faculty of Electrical Technology and Engineering",gpa:""}],
+skills:"Raspberry Pi & Python\nMATLAB (Machine Vision)\nP&ID / Process Control\nPLC Programming\nCircuit Design\nTeamwork\nProblem Solving",
+langs:"Bahasa Melayu (Native)\nEnglish (Fluent)",
+rname:"Ts. Dr. Mohd Hanif bin Che Hasan",rrole:"Senior Lecturer / PSM Supervisor",rphone:"",remail:"",photo:""};
+const BLANK={name:"",title:"",lang:"en",phone:"",email:"",addr:"",web:"",profile:"",work:[{co:"",yr:"",role:"",tasks:""}],edu:[{q:"",yr:"",inst:"",gpa:""}],skills:"",langs:"",rname:"",rrole:"",rphone:"",remail:"",photo:""};
+const KEY="resume-gen-v1";
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S)S=JSON.parse(JSON.stringify(SAMPLE));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lines=s=>String(s||"").split("\n").map(x=>x.trim()).filter(Boolean);
+const T={en:{contact:"Contact",skills:"Skills",languages:"Languages",reference:"Reference",profile:"Profile",work:"Work Experience",edu:"Education",phone:"Phone:",email:"Email :",gpa:"GPA:"},
+ms:{contact:"Hubungi",skills:"Kemahiran",languages:"Bahasa",reference:"Rujukan",profile:"Profil",work:"Pengalaman",edu:"Pendidikan",phone:"Telefon:",email:"Emel :",gpa:"PNGK:"}};
+const I={phone:'<path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/>',
+mail:'<path d="M3 5h18v14H3zM4.5 7v.4L12 12.2l7.5-4.8V7L12 11.6z"/>',
+pin:'<path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>',
+web:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.9a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8 8 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4zm.8 2h2.9c.3 1.3.8 2.5 1.4 3.6A8 8 0 0 1 5.1 16zM8 8H5.1a8 8 0 0 1 4.3-3.6C8.8 5.5 8.3 6.7 8 8zm4 12c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h2.9a8 8 0 0 1-4.3 3.6zm1.7-5.6a16.5 16.5 0 0 0 0-4h3.4a8 8 0 0 1 0 4z"/>',
+user:'<path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5z"/>',
+bag:'<path d="M9 4h6a2 2 0 0 1 2 2v1h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h3V6a2 2 0 0 1 2-2zm0 3h6V6H9zm-1 5v2h8v-2z"/>',
+cap:'<path d="M12 3 1 9l11 6 9-4.9V17h2V9zM5 13.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-3.8L12 17z"/>'};
+const svg=(p,vb="0 0 24 24")=>`<svg viewBox="${vb}" aria-hidden="true">${p}</svg>`;
+
+function renderCV(){
+  const t=T[S.lang]||T.en;
+  const ini=lines(S.name.replace(/\s+/g,"\n")).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+  const ct=[["phone",S.phone],["mail",S.email],["pin",S.addr],["web",S.web]].filter(x=>x[1]&&x[1].trim());
+  const sk=lines(S.skills),lg=lines(S.langs);
+  const work=S.work.filter(w=>w.co||w.role||w.tasks),edu=S.edu.filter(e=>e.q||e.inst);
+  const side=`
+   ${ct.length?`<div class="sblk"><h3 class="sh">${t.contact}</h3>${ct.map(c=>`<div class="ct">${svg(I[c[0]])}<span>${esc(c[1])}</span></div>`).join("")}</div>`:""}
+   ${sk.length?`<div class="sblk sk"><h3 class="sh">${t.skills}</h3><ul>${sk.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div>`:""}
+   ${lg.length?`<div class="sblk lg"><h3 class="sh">${t.languages}</h3><ul>${lg.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div>`:""}
+   ${S.rname.trim()?`<div class="sblk rf"><h3 class="sh">${t.reference}</h3><b>${esc(S.rname)}</b><div>${esc(S.rrole)}</div>${S.rphone?`<div><b style="display:inline">${t.phone}</b> ${esc(S.rphone)}</div>`:""}${S.remail?`<div><b style="display:inline">${t.email}</b> ${esc(S.remail)}</div>`:""}</div>`:""}`;
+  const sec=(ico,h,body)=>`<div class="sec"><div class="ico">${svg(I[ico])}</div><div class="vl"></div><h3 class="mh">${h}</h3>${body}</div>`;
+  const main=`
+   ${S.profile.trim()?sec("user",t.profile,`<p class="p">${esc(S.profile)}</p>`):""}
+   ${work.length?sec("bag",t.work,work.map(w=>`<div class="it"><span class="dot"></span><div class="ith"><b>${esc(w.co)}</b><span>${esc(w.yr)}</span></div><div class="sub">${esc(w.role)}</div>${lines(w.tasks).length?`<ul>${lines(w.tasks).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div>`).join("")):""}
+   ${edu.length?sec("cap",t.edu,edu.map(e=>`<div class="it"><span class="dot"></span><div class="ith"><b>${esc(e.q)}</b><span>${esc(e.yr)}</span></div><div class="sub">${esc(e.inst)}</div>${e.gpa?`<div class="gpa"><b>${t.gpa}</b> ${esc(e.gpa)}</div>`:""}</div>`).join("")):""}`;
+  $("cv").innerHTML=`<div class="hd"></div><div class="side"></div>
+   <div class="ph" ${S.photo?`style="background-image:url('${S.photo}')"`:""}>${S.photo?"":esc(ini)}</div>
+   <div class="nm"><h2>${esc(S.name)}</h2><div>${esc(S.title)}</div></div>
+   <div class="sb" id="sb">${side}</div><div class="main" id="mn">${main}</div>`;
+  const over=$("sb").offsetTop+$("sb").scrollHeight>1110||$("mn").offsetTop+$("mn").scrollHeight>1110;
+  $("warn").classList.toggle("on",over);
+  $("thumb").style.backgroundImage=S.photo?`url('${S.photo}')`:"none";
+}
+
+function renderLists(){
+  $("workList").innerHTML=S.work.map((w,i)=>`<div class="item"><div class="itemhead">Pengalaman ${i+1}<button type="button" class="del" data-del="work" data-i="${i}">Buang</button></div>
+    <div class="row2"><div><label for="w${i}co">Syarikat / projek</label><input id="w${i}co" data-l="work" data-i="${i}" data-k="co" value="${esc(w.co)}"></div>
+    <div><label for="w${i}yr">Tempoh</label><input id="w${i}yr" data-l="work" data-i="${i}" data-k="yr" value="${esc(w.yr)}" placeholder="2025 - Kini"></div></div>
+    <label for="w${i}role">Jawatan</label><input id="w${i}role" data-l="work" data-i="${i}" data-k="role" value="${esc(w.role)}">
+    <label for="w${i}t">Apa yang anda buat / capai?</label><textarea id="w${i}t" data-l="work" data-i="${i}" data-k="tasks" rows="3">${esc(w.tasks)}</textarea></div>`).join("");
+  $("eduList").innerHTML=S.edu.map((e,i)=>`<div class="item"><div class="itemhead">Pendidikan ${i+1}<button type="button" class="del" data-del="edu" data-i="${i}">Buang</button></div>
+    <label for="e${i}q">Kelulusan</label><input id="e${i}q" data-l="edu" data-i="${i}" data-k="q" value="${esc(e.q)}" placeholder="Ijazah Sarjana Muda ...">
+    <div class="row2"><div><label for="e${i}yr">Tempoh</label><input id="e${i}yr" data-l="edu" data-i="${i}" data-k="yr" value="${esc(e.yr)}"></div>
+    <div><label for="e${i}g">CGPA / keputusan</label><input id="e${i}g" data-l="edu" data-i="${i}" data-k="gpa" value="${esc(e.gpa)}"></div></div>
+    <label for="e${i}in">Institusi / fakulti</label><input id="e${i}in" data-l="edu" data-i="${i}" data-k="inst" value="${esc(e.inst)}"></div>`).join("");
+}
+
+function fillForm(){document.querySelectorAll("[data-f]").forEach(el=>el.value=S[el.dataset.f]??"");renderLists();renderCV();}
+
+$("f").addEventListener("input",e=>{
+  const el=e.target;
+  if(el.dataset.f){S[el.dataset.f]=el.value}
+  else if(el.dataset.l){S[el.dataset.l][+el.dataset.i][el.dataset.k]=el.value}
+  else return;
+  renderCV();save();
+});
+$("f").addEventListener("change",e=>{if(e.target.id==="lang"){S.lang=e.target.value;renderCV();save()}});
+$("f").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.add){S[b.dataset.add].push(b.dataset.add==="work"?{co:"",yr:"",role:"",tasks:""}:{q:"",yr:"",inst:"",gpa:""});renderLists();renderCV();save()}
+  if(b.dataset.del){S[b.dataset.del].splice(+b.dataset.i,1);renderLists();renderCV();save()}
+});
+$("photo").addEventListener("change",e=>{
+  const file=e.target.files[0];if(!file)return;
+  const img=new Image(),r=new FileReader();
+  r.onload=()=>{img.onload=()=>{const c=document.createElement("canvas"),m=Math.min(img.width,img.height),z=500;c.width=c.height=z;
+    c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,z,z);S.photo=c.toDataURL("image/jpeg",.9);renderCV();save()};img.src=r.result};
+  r.readAsDataURL(file);
+});
+$("rmphoto").addEventListener("click",()=>{S.photo="";$("photo").value="";renderCV();save()});
+let armed=false;
+$("reset").addEventListener("click",e=>{
+  if(!armed){armed=true;e.target.textContent="Tekan sekali lagi untuk sahkan";setTimeout(()=>{armed=false;e.target.innerHTML="Kosongkan semua &amp; mula semula"},4000);return}
+  try{localStorage.setItem(KEY+"-backup",JSON.stringify(S))}catch(x){}
+  S=JSON.parse(JSON.stringify(BLANK));armed=false;e.target.innerHTML="Kosongkan semua &amp; mula semula";fillForm();save();showUndo();$("status").textContent="Borang dikosongkan. Tekan Batal untuk pulihkan.";
+});
+const getBak=()=>{try{return JSON.parse(localStorage.getItem(KEY+"-backup"))}catch(x){return null}};
+const showUndo=()=>{$("undo").style.display=getBak()?"block":"none"};
+$("undo").addEventListener("click",()=>{const b=getBak();if(!b)return;S=b;fillForm();save();try{localStorage.removeItem(KEY+"-backup")}catch(x){}showUndo();$("status").textContent="Data dipulihkan."});
+$("sample").addEventListener("click",()=>{try{localStorage.setItem(KEY+"-backup",JSON.stringify(S))}catch(x){}S=JSON.parse(JSON.stringify(SAMPLE));fillForm();save();showUndo();$("status").textContent="Data contoh diisi semula. Tekan Batal kalau nak data tadi balik."});
+showUndo();
+
+const fit=()=>{const w=$("stage").clientWidth,k=w/794;$("scaler").style.transform=`scale(${k})`;$("stage").style.height=(1122*k)+"px"};
+const ro=new ResizeObserver(fit);ro.observe($("stage"));
+
+let dl=null;
+if(window.claude&&claude.use)claude.use("downloads").then(d=>{dl=d}).catch(()=>{});
+const WH=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,0,222,556,333,1000,556,556,333,1000,667,333,1000,0,611,0,0,222,222,333,333,350,556,1000,333,1000,500,333,944,0,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],WB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,0,278,556,500,1000,556,556,333,1000,667,333,1000,0,611,0,0,278,278,500,500,350,556,1000,333,1000,556,333,944,0,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556];
+const U2W={8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,710:136,8240:137,352:138,8249:139,338:140,381:142,8216:145,8217:146,8220:147,8221:148,8226:149,8211:150,8212:151,732:152,8482:153,353:154,8250:155,339:156,382:158,376:159};
+const enc=s=>{let o="";for(const ch of String(s)){const c=ch.codePointAt(0);o+=String.fromCharCode(c>=32&&c<127||c>=160&&c<256?c:(U2W[c]||(c===9?32:63)))}return o};
+const tw=(s,b,sz,tc=0)=>{const W=b?WB:WH;let t=0;for(let i=0;i<s.length;i++)t+=(W[s.charCodeAt(i)-32]||556);return t*sz/1000+tc*s.length};
+const wrap=(s,b,sz,max)=>{const out=[];for(const para of enc(s).split("\n")){let cur="";for(const word of para.split(/ +/).filter(Boolean)){let w=word;while(tw(w,b,sz)>max){let n=w.length;while(n>1&&tw(w.slice(0,n),b,sz)>max)n--;if(cur){out.push(cur);cur=""}out.push(w.slice(0,n));w=w.slice(n)}const t=cur?cur+" "+w:w;if(tw(t,b,sz)<=max)cur=t;else{out.push(cur);cur=w}}if(cur)out.push(cur)}return out};
+const pesc=s=>s.replace(/[\\()]/g,m=>"\\"+m);
+const hex=h=>[1,3,5].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(" ");
+function iconImg(path,color){const z=64,c=document.createElement("canvas");c.width=c.height=z;const g=c.getContext("2d");g.scale(z/24,z/24);g.fillStyle=color;g.fill(new Path2D(path));const d=g.getImageData(0,0,z,z).data;let rgb="",a="";const r=parseInt(color.substr(1,2),16),gg=parseInt(color.substr(3,2),16),bb=parseInt(color.substr(5,2),16);for(let i=0;i<d.length;i+=4){rgb+=String.fromCharCode(r,gg,bb);a+=String.fromCharCode(d[i+3])}return{w:z,h:z,rgb,a}}
+function buildPDF(){
+  const t=T[S.lang]||T.en,NAVY="#323b4c",INK="#2b2f38";
+  const PH=1122.5;let c="";const imgs=[];
+  const Y=y=>(PH-y).toFixed(2);
+  const rect=(x,y,w,h,col)=>{c+=`${hex(col)} rg ${x} ${Y(y+h)} ${w} ${h} re f\n`};
+  const line=(x1,y1,x2,y2,col,lw)=>{c+=`${hex(col)} RG ${lw} w ${x1} ${Y(y1)} m ${x2} ${Y(y2)} l S\n`};
+  const circ=(cx,cy,r,op)=>{const k=.5523*r,yy=PH-cy;c+=`${cx+r} ${yy} m ${cx+r} ${yy+k} ${cx+k} ${yy+r} ${cx} ${yy+r} c ${cx-k} ${yy+r} ${cx-r} ${yy+k} ${cx-r} ${yy} c ${cx-r} ${yy-k} ${cx-k} ${yy-r} ${cx} ${yy-r} c ${cx+k} ${yy-r} ${cx+r} ${yy-k} ${cx+r} ${yy} c ${op}\n`};
+  const fillC=(cx,cy,r,col)=>{c+=`${hex(col)} rg `;circ(cx,cy,r,"f")};
+  const txt=(s,x,y,b,sz,col,o={})=>{s=o.raw?s:enc(s);if(o.up)s=s.toUpperCase();let X=x;const tc=o.tc||0;if(o.right)X=x-tw(s,b,sz,tc)+tc;c+=`BT /${b?"F2":"F1"} ${sz} Tf ${hex(col)} rg ${tc} Tc ${o.wsp||0} Tw ${X.toFixed(2)} ${Y(y)} Td (${pesc(s)}) Tj ET\n`};
+  const para=(s,x,y,w,sz,lh,just)=>{const L=wrap(s,false,sz,w);L.forEach((l,i)=>{const sp=(l.match(/ /g)||[]).length;const ws=just&&i<L.length-1&&sp&&!/\n/.test(l)?(w-tw(l,false,sz))/sp:0;txt(l,x,y+i*lh,false,sz,INK,{raw:true,wsp:ws.toFixed(3)})});return L.length*lh};
+  const icon=(name,x,y,s,col)=>{const id=imgs.length;imgs.push({kind:"raw",...iconImg(I[name].match(/d="([^"]+)"/)[1],col)});c+=`q ${s} 0 0 ${s} ${x} ${Y(y+s)} cm /Im${id} Do Q\n`};
+  // background
+  rect(0,0,794,188,NAVY);rect(0,188,245,PH-188,"#e5e5e5");
+  // photo
+  fillC(123,174,95,"#ffffff");
+  if(S.photo){const id=imgs.length;const bin=atob(S.photo.split(",")[1]);imgs.push({kind:"jpg",w:500,h:500,data:bin});c+="q ";circ(123,174,90,"W n");c+=`180 0 0 180 33 ${Y(264)} cm /Im${id} Do Q\n`}
+  else{fillC(123,174,90,"#b9bec8");const ini=S.name.trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();if(ini)txt(ini,123+tw(enc(ini),true,56)/2,194,true,56,"#ffffff",{right:true})}
+  // name + title
+  let nsz=44;const nm=enc(S.name).toUpperCase();while(nsz>24&&tw(nm,true,nsz,.5)>449)nsz--;
+  const nl=wrap(nm,true,nsz,449);nl.slice(0,2).forEach((l,i)=>txt(l,315,96+i*(nsz+2)-(nl.length>1?nsz/2:0),true,nsz,"#ffffff",{raw:true,tc:.5}));
+  txt(S.title,315,133+(nl.length>1?nsz/2:0),false,19,"#ffffff",{up:true,tc:.5});
+  // sidebar
+  let y=305;const SX=27,SW=192;
+  const shead=h=>{txt(h,SX,y+16,true,20,NAVY,{up:true,tc:2.6});line(SX,y+27,SX+SW,y+27,NAVY,1.5);y+=42};
+  const ct=[["phone",S.phone],["mail",S.email],["pin",S.addr],["web",S.web]].filter(x=>x[1]&&x[1].trim());
+  if(ct.length){shead(t.contact);ct.forEach(([k,v])=>{icon(k,SX,y,14,NAVY);const L=wrap(v,false,12.4,SW-24);L.forEach((l,i)=>txt(l,SX+24,y+11+i*17,false,12.4,INK,{raw:true}));y+=L.length*17+14});y+=16}
+  const blist=(arr,gap)=>{arr.forEach(s=>{fillC(SX+4,y+6.5,1.8,INK);const L=wrap(s,false,12.4,SW-15);L.forEach((l,i)=>txt(l,SX+15,y+11+i*17,false,12.4,INK,{raw:true}));y+=L.length*17+gap})};
+  const sk=lines(S.skills),lg=lines(S.langs);
+  if(sk.length){shead(t.skills);blist(sk,8);y+=22}
+  if(lg.length){shead(t.languages);blist(lg,2);y+=28}
+  if(S.rname.trim()){shead(t.reference);wrap(S.rname,true,13.4,SW).forEach(l=>{txt(l,SX,y+12,true,13.4,INK,{raw:true});y+=19});
+    if(S.rrole.trim())wrap(S.rrole,false,12.4,SW).forEach(l=>{txt(l,SX,y+12,false,12.4,INK,{raw:true});y+=18});
+    [[t.phone,S.rphone],[t.email,S.remail]].forEach(([lab,v])=>{if(!v.trim())return;const lw=tw(enc(lab),true,12.4)+4;txt(lab,SX,y+12,true,12.4,INK);const L=wrap(v,false,12.4,SW-lw);L.forEach((l,i)=>txt(l,SX+lw,y+12+i*17,false,12.4,INK,{raw:true}));y+=L.length*17+2})}
+  const sideEnd=y;
+  // main
+  y=230;const X=316,MW=438,LX=278.5;
+  const sec=(ico,h,body)=>{const top=y;fillC(LX,y+12,14,NAVY);icon(ico,LX-7.5,y+4.5,15,"#ffffff");txt(h,X,y+19,true,20,NAVY,{up:true,tc:2.6});line(X,y+31,X+MW,y+31,NAVY,1.5);y+=46;body();line(LX,top+26,LX,y,NAVY,1.5);y+=22;const ds=dots.splice(0);ds.forEach(d=>{c+=`${hex("#ffffff")} rg ${hex(NAVY)} RG 1.5 w `;circ(LX,d,4,"B")})};
+  const dots=[];
+  if(S.profile.trim())sec("user",t.profile,()=>{y+=para(S.profile,X,y+10,MW,12.4,18.6,true)-6});
+  const item=(title,yr,sub,after)=>{dots.push(y+6);const yw=tw(enc(yr).toUpperCase(),false,12.4);txt(yr,X+MW,y+11,false,12.4,INK,{up:true,right:true});const L=wrap(title,true,13.6,MW-yw-12);L.forEach((l,i)=>txt(l,X,y+11+i*18,true,13.6,INK,{raw:true}));y+=L.length*18;if(sub){wrap(sub,false,13.2,MW).forEach(l=>{txt(l,X,y+13,false,13.2,INK,{raw:true});y+=19})}after();y+=14};
+  const work=S.work.filter(w=>w.co||w.role||w.tasks),edu=S.edu.filter(e=>e.q||e.inst);
+  if(work.length)sec("bag",t.work,()=>work.forEach(w=>item(w.co,w.yr,w.role,()=>{const ts=lines(w.tasks);if(ts.length)y+=8;ts.forEach(s=>{fillC(X+11,y+6.5,1.8,INK);y+=para(s,X+22,y+11,MW-22,12.4,17.4,true)+3})})));
+  if(edu.length)sec("cap",t.edu,()=>edu.forEach(e=>item(e.q,e.yr,e.inst,()=>{if(e.gpa.trim()){const lw=tw(enc(t.gpa),true,12.4)+4;txt(t.gpa,X,y+12,true,12.4,INK);txt(e.gpa,X+lw,y+12,false,12.4,INK);y+=18}})));
+  const over=Math.max(sideEnd,y)>1115;
+  // assemble
+  const objs=[];const add=s=>{objs.push(s);return objs.length};
+  const k=(595.28/794).toFixed(5);const content=`${k} 0 0 ${k} 0 0 cm\n`+c;
+  const f1=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  const f2=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const xo=imgs.map(im=>{if(im.kind==="jpg")return add(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.data.length} >>\nstream\n${im.data}\nendstream`);
+    const sm=add(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceGray /BitsPerComponent 8 /Length ${im.a.length} >>\nstream\n${im.a}\nendstream`);
+    return add(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /SMask ${sm} 0 R /Length ${im.rgb.length} >>\nstream\n${im.rgb}\nendstream`)});
+  const cs=add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  const pg=objs.length+1,pages=objs.length+2,cat=objs.length+3;
+  add(`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 595.28 841.89] /Contents ${cs} 0 R /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> /XObject << ${xo.map((n,i)=>`/Im${i} ${n} 0 R`).join(" ")} >> >> >>`);
+  add(`<< /Type /Pages /Kids [${pg} 0 R] /Count 1 >>`);
+  add(`<< /Type /Catalog /Pages ${pages} 0 R >>`);
+  let out="%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";const off=[];
+  objs.forEach((o,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+  const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;
+  return {bytes:u,over};
+}
+window.__buildPDF=buildPDF;
+async function download(){
+  const st=$("status");st.textContent="Sedang menjana PDF…";
+  try{
+    const {bytes,over}=buildPDF();
+    const blob=new Blob([bytes],{type:"application/pdf"});
+    const fn="Resume_"+(S.name.trim()||"saya").replace(/[^\w\- ]+/g,"").replace(/\s+/g,"_")+".pdf";
+    if(dl){await dl.save({filename:fn,data:blob});st.textContent="PDF disimpan: "+fn+(over?" (amaran: isi melebihi satu muka)":"")}
+    else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();st.textContent="PDF dimuat turun: "+fn}
+  }catch(err){
+    const c=err&&err.code;
+    st.textContent=c==="declined"?"Muat turun dibatalkan.":c==="host_unavailable"?"Aplikasi ini tak boleh simpan fail — buka artifact ini dalam browser untuk muat turun.":"Tak dapat muat turun PDF ("+(err&&err.message||c||"ralat")+"). Cuba lagi.";
+  }
+}
+document.querySelectorAll(".dl").forEach(b=>b.addEventListener("click",download));
+fillForm();fit();
+document.fonts&&document.fonts.ready.then(renderCV);
+}
+</script>
+</body>
+</html>
